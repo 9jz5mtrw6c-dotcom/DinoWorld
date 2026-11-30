@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dino World 3D – Avonturierseditie</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui;background:#8bd5e6;touch-action:none}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:#214533}.top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pill{background:#fff8e9ed;border:3px solid white;border-radius:17px;padding:8px 13px;font-weight:950;box-shadow:0 4px 0 #376b54}.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}button{border:3px solid white;border-radius:14px;background:#ffdc70;color:#513c16;padding:8px 11px;font-weight:900;font-size:14px;box-shadow:0 4px 0 #ad792b;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:0 1px 0 #ad792b}.bottom{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:8px}.hint{max-width:48vw;background:#fff8e9ed;border:3px solid white;border-radius:15px;padding:8px 11px;font-size:13px;font-weight:800;box-shadow:0 4px 0 #376b54}#controls{display:flex;gap:7px;align-items:end;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,39px);gap:4px}.pad button{padding:0;font-size:18px}.big{width:53px;height:53px;font-size:21px;padding:0}#panel{display:none;position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,92vw);background:#fff8e9;border:5px solid white;border-radius:22px;padding:17px;box-shadow:0 8px 0 #376b54;pointer-events:auto}#panel h2{margin:0 0 7px;color:#236344}#panel p{margin:5px 0 12px}#items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.item{background:#eff9e5;border:2px solid #c9dfba;box-shadow:none;padding:10px 4px}#close{float:right;background:#e8f3dd;box-shadow:none}#toast{position:fixed;top:25%;left:50%;transform:translateX(-50%);background:#fff7d9;border:3px solid white;border-radius:16px;padding:10px 15px;font-weight:900;opacity:0;transition:.2s;pointer-events:none;text-align:center;max-width:85vw}@media(max-width:600px){.top{flex-wrap:wrap}.actions{max-width:75vw}#reset{display:none}.pill{font-size:15px}.actions button{font-size:12px;padding:7px 8px}.hint{font-size:11px}.pad{grid-template-columns:repeat(3,37px);grid-template-rows:repeat(2,35px)}.big{width:46px;height:46px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
+<div id="hud"><div class="top"><div class="pill">🦖 DINO WORLD <small>3D • V8</small></div><div class="actions"><button id="bag">🎒 Bouwen</button><button id="egg">🥚 Dino-ei</button><button id="help">❔ Hulp</button><button id="reset">↻ Nieuw spel</button></div></div><div class="bottom"><div class="hint" id="hint">Welkom! Wandel rond en ontdek de dino's.</div><div id="controls"><div class="pad"><span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><button class="big" id="jump">⬆</button><button class="big" id="hello">👋</button></div></div></div>
+<div id="panel"><button id="close">✕</button><h2 id="ptitle">🎒 Bouwen</h2><p id="ptext">Kies een blok om vlak bij je neer te zetten.</p><div id="items"></div></div><div id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91d9e8);scene.fog=new THREE.Fog(0x91d9e8,24,65);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f8ff,0x617b48,2));
+const sun=new THREE.DirectionalLight(0xfff0ce,3.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;scene.add(sun);
+const mat=(c,rough=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+const mats={grass:mat(0x67b957),earth:mat(0x9b6946),stone:mat(0x9ba9a5),wood:mat(0x8c5c32),flower:mat(0xffd75b),water:new THREE.MeshStandardMaterial({color:0x42b9dc,roughness:.25,transparent:true,opacity:.83}),leaf:mat(0x32854b),leaf2:mat(0x5cae55)};
+const ground=new THREE.Group();scene.add(ground);
+const box=(parent,x,y,z,sx,sy,sz,material)=>{let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+const sphere=(parent,x,y,z,sx,sy,sz,material)=>{let m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m};
+const cylinder=(parent,x,y,z,rt,rb,h,material)=>{let m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,10),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m};
+// Gently uneven grassy island with a blocky shoreline
+for(let x=-15;x<=15;x++)for(let z=-15;z<=15;z++){let d=Math.hypot(x,z);if(d>17)continue;let h=.12+Math.sin(x*.55)*.06+Math.cos(z*.4)*.05;box(ground,x,h/2,z,1,h,1,mats.grass);if(d>14.2)box(ground,x,-.32,z,1,.65,1,mats.earth)}
+// river pools around island
+for(let i=0;i<4;i++){let a=i*Math.PI/2+.5;let w=box(ground,Math.cos(a)*16,-.05,Math.sin(a)*16,5,.12,3,mats.water);w.rotation.y=a}
+// plants, rocks and trees
+function tree(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,.8,0,.23,.3,1.6,mats.wood);sphere(g,0,2,0,1.05,1.15,.95,mats.leaf);sphere(g,-.55,2.25,.1,.7,.75,.7,mats.leaf2);sphere(g,.55,2.35,-.1,.72,.72,.7,mats.leaf)}
+for(let i=0;i<25;i++){let a=i*2.399,r=9+(i%6)*.8;tree(Math.cos(a)*r,Math.sin(a)*r)}
+for(let i=0;i<45;i++){let x=(Math.random()-.5)*27,z=(Math.random()-.5)*27;if(Math.hypot(x,z)>13)continue;let flower=sphere(scene,x,.28,z,.12,.12,.12,mats.flower);flower.position.y=.25}
+const volcano=new THREE.Mesh(new THREE.ConeGeometry(5,8,7),mat(0x697b69));volcano.position.set(-22,3,-23);scene.add(volcano);const lava=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.4,.15,8),mat(0xe87545));lava.position.set(-22,6.85,-23);scene.add(lava);
+// Player model
+const player=new THREE.Group();scene.add(player);const skin=mat(0xd99a68),shirt=mat(0xe66a4e),pants=mat(0x356b9b),boots=mat(0x49382e),hair=mat(0x68442e),gold=mat(0xf1c94d),bagmat=mat(0x9a6630);
+box(player,0,1.15,0,.65,.78,.4,shirt);box(player,0,.55,0,.52,.45,.34,pants);box(player,-.17,.23,0,.2,.35,.23,pants);box(player,.17,.23,0,.2,.35,.23,pants);box(player,-.17,.08,.08,.26,.14,.36,boots);box(player,.17,.08,.08,.26,.14,.36,boots);box(player,-.43,1.1,0,.22,.62,.25,skin);box(player,.43,1.1,0,.22,.62,.25,skin);box(player,0,1.85,0,.58,.58,.52,skin);box(player,0,2.13,-.02,.61,.22,.56,hair);box(player,-.13,1.88,.27,.07,.08,.04,mat(0x253b35));box(player,.13,1.88,.27,.07,.08,.04,mat(0x253b35));box(player,0,1.68,.29,.15,.035,.025,mat(0x8e4d3c));box(player,0,1.25,-.28,.45,.55,.18,bagmat);box(player,.05,1.2,.23,.18,.1,.04,gold);
+player.position.set(0,0,0);
+const legs=[player.children[2],player.children[3]],arms=[player.children[6],player.children[7]];
+// animal builder: recognisable low-poly creatures with animated articulated legs
+function makeDino(type,x,z){
+ // Iedere soort krijgt een eigen silhouet en beweegbare onderdelen.
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ const palette={
+  trex:{skin:0x648d4b,belly:0xc6d39a,accent:0x9b5544},
+  trike:{skin:0x879c62,belly:0xd6d2a0,accent:0xe9d9b0},
+  stego:{skin:0x559783,belly:0xc5d7a2,accent:0xe9bd70},
+  brachio:{skin:0xc49b5c,belly:0xe2c98e,accent:0x9c7545},
+  mammoth:{skin:0x887567,belly:0xc4a78d,accent:0xe9dfc8}
+ }[type];
+ const skin=mat(palette.skin),belly=mat(palette.belly),accent=mat(palette.accent),dark=mat(0x344c35),ivory=mat(0xf4e6c9),white=mat(0xfff9e9),black=mat(0x172b25);
+ const body=new THREE.Group();g.add(body);
+ sphere(body,0,1.18,0,type==='brachio'?1.08:type==='mammoth'?1.08:.96,.62,type==='mammoth'?.72:.58,skin);
+ sphere(body,.05,.91,.08,.72,.25,.46,belly);
+ // Kleine schubben langs de rug geven het lijf meer detail.
+ if(type==='trex'||type==='trike'){
+  for(let i=0;i<5;i++){let s=sphere(body,-.45+i*.22,1.72,-.02,.105,.12,.1,dark);s.rotation.z=-.25}
+ }
+ const headPivot=new THREE.Group();headPivot.position.set(type==='brachio'?.52:.66,type==='brachio'?2.15:1.55,0);body.add(headPivot);
+ let head;
+ if(type==='brachio'){
+  cylinder(headPivot,.12,.52,0,.19,.28,1.35,skin).rotation.z=-.16;
+  head=sphere(headPivot,.2,1.25,0,.43,.34,.38,skin);
+ }else if(type==='mammoth'){
+  head=sphere(headPivot,.23,.22,0,.52,.52,.52,skin);
+  sphere(headPivot,.55,-.03,.22,.11,.44,.12,accent).rotation.z=-.35;
+  sphere(headPivot,.55,-.03,-.22,.11,.44,.12,accent).rotation.z=-.35;
+  sphere(headPivot,-.12,.5,.34,.28,.28,.17,skin);
+ }else{
+  head=sphere(headPivot,.22,.2,0,type==='trex'?.52:.48,.39,.42,skin);
+ }
+ // Snuit en kaak: bij de T-Rex is de kaak duidelijk zichtbaar.
+ if(type==='trex'){
+  sphere(headPivot,.58,.04,.02,.43,.22,.34,skin);
+  const jaw=sphere(headPivot,.52,-.19,.02,.4,.105,.31,accent);
+  for(let i=0;i<4;i++){let tooth=cylinder(headPivot,.38+i*.12,-.12,.31,.012,.045,.12,ivory);tooth.rotation.z=Math.PI}
+ }else if(type==='trike'){
+  sphere(headPivot,.62,.03,0,.38,.27,.34,skin);
+  const frill=sphere(headPivot,-.12,.38,0,.38,.48,.12,accent);
+  const h1=cylinder(headPivot,.45,.56,.05,.018,.105,.48,ivory);h1.rotation.z=-.35;
+  const h2=cylinder(headPivot,.08,.48,.29,.02,.075,.34,ivory);h2.rotation.x=.45;
+  const h3=cylinder(headPivot,.08,.48,-.29,.02,.075,.34,ivory);h3.rotation.x=-.45;
+ }else if(type==='stego'){
+  sphere(headPivot,.56,.02,0,.22,.2,.24,skin);
+ }else if(type==='brachio'){
+  sphere(headPivot,.5,1.12,.02,.24,.13,.23,accent);
+ }
+ // Ogen aan beide kanten; met glanspunt.
+ for(const side of [-1,1]){
+  const ex=type==='brachio'?.35:.32, ey=type==='brachio'?1.42:.34;
+  sphere(headPivot,ex,ey,side*.325,.095,.105,.055,white);
+  sphere(headPivot,ex+.025,ey,side*.37,.045,.06,.025,black);
+  sphere(headPivot,ex+.04,ey+.025,side*.39,.018,.02,.012,white);
+ }
+ // Staart met scharnier en taps toelopende punt.
+ const tailPivot=new THREE.Group();tailPivot.position.set(-.72,1.22,0);body.add(tailPivot);
+ sphere(tailPivot,-.55,-.04,0,.72,.2,.22,skin);
+ sphere(tailPivot,-1.05,-.08,0,.38,.12,.14,skin);
+ if(type==='stego'){for(let i=0;i<4;i++){let spike=cylinder(tailPivot,-1.22+i*.14,.06,(i%2?-.12:.12),.012,.07,.38,ivory);spike.rotation.z=Math.PI/2}}
+ // Stegosaurusplaten: afwisselend hoog en laag over de rug.
+ if(type==='stego'){
+  for(let i=0;i<7;i++){let p=sphere(body,-.72+i*.24,1.72+(i%2)*.08,0,.17,.34,.09,i%2?accent:ivory);p.rotation.z=-.18}
+ }
+ // Lange hals en staart voor de brachiosaurus.
+ if(type==='brachio'){
+  const neck=sphere(body,.68,2.1,0,.26,1.05,.27,skin);neck.rotation.z=-.18;
+  sphere(body,-1.45,1.12,0,.82,.13,.14,skin);
+ }
+ // Vier beweegbare pootscharnieren met aparte onderpoten/voeten.
+ const legs=[];
+ for(let i=0;i<4;i++){
+  const front=i>=2, side=(i%2===0?-1:1);
+  const pivot=new THREE.Group();pivot.position.set(front?.55:-.55,.78,side*.34);body.add(pivot);
+  const upper=box(pivot,0,-.22,0,.25,.48,.25,skin);
+  const lowerPivot=new THREE.Group();lowerPivot.position.set(0,-.43,0);pivot.add(lowerPivot);
+  box(lowerPivot,0,-.17,.025,.22,.38,.23,skin);
+  box(lowerPivot,.035,-.34,.1,.28,.13,.34,accent);
+  legs.push({pivot,lowerPivot,phase:(i===0||i===3)?0:Math.PI});
+ }
+ // Bij de mammoet zijn de poten steviger en korter.
+ if(type==='mammoth')legs.forEach(l=>{l.pivot.scale.set(1.25,1,1)});
+ return {group:g,body,headPivot,tailPivot,legs,type,phase:Math.random()*6,home:new THREE.Vector3(x,0,z),baby:false};
+}
+const creatures=[makeDino('trex',5,1),makeDino('trike',-6,-3),makeDino('stego',4,-7),makeDino('brachio',-8,5),makeDino('mammoth',8,8)];
+const blocks=[];let selected='grass',baby=null,egg=null,toastTimer=0,toastEl=document.getElementById('toast');
+const SAVE_KEY='dinoworld-v8-save';
+let saveClock=0;
+function saveWorld(){
+ try{
+  const data={player:{x:player.position.x,z:player.position.z},blocks:blocks.map(b=>({x:b.position.x,y:b.position.y,z:b.position.z,kind:b.userData.kind||'grass'})),baby:baby?baby.type:null};
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+ }catch(e){console.warn('Opslaan niet beschikbaar',e)}
+}
+function loadWorld(){
+ try{
+  const data=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!data)return;
+  if(data.player){player.position.x=data.player.x||0;player.position.z=data.player.z||0}
+  (data.blocks||[]).forEach(item=>{const b=box(scene,item.x,item.y,item.z,.95,1,.95,mats[item.kind]||mats.grass);b.userData.kind=item.kind||'grass';blocks.push(b)});
+  if(data.baby){const b=makeDino(data.baby,player.position.x-1.5,player.position.z+1.5);b.baby=true;b.group.scale.setScalar(.48);baby=b}
+  toast('Je wereld is weer geladen!');
+ }catch(e){console.warn('Opslaan kon niet worden geladen',e)}
+}
+function resetWorld(){
+ if(!confirm('Weet je zeker dat je een nieuwe wereld wilt beginnen? Je huidige bouwwerken worden gewist.'))return;
+ localStorage.removeItem(SAVE_KEY);location.reload();
+}
+document.getElementById('reset').onclick=resetWorld;
+
+function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.opacity=0,1900)}
+function panel(title,text,choices){document.getElementById('ptitle').textContent=title;document.getElementById('ptext').textContent=text;let el=document.getElementById('items');el.innerHTML='';choices.forEach(c=>{let b=document.createElement('button');b.className='item';b.textContent=c.label;b.onclick=()=>{c.fn();document.getElementById('panel').style.display='none'};el.append(b)});document.getElementById('panel').style.display='block'}
+document.getElementById('close').onclick=()=>document.getElementById('panel').style.display='none';
+document.getElementById('bag').onclick=()=>panel('🎒 Bouwen','Kies een blok en plaats het vlak bij je.',[{label:'🟩 Grasblok',fn:()=>selected='grass'},{label:'🟫 Aarde',fn:()=>selected='earth'},{label:'⬜ Steen',fn:()=>selected='stone'},{label:'🪵 Hout',fn:()=>selected='wood'},{label:'🌼 Bloem',fn:()=>selected='flower'},{label:'💧 Water',fn:()=>selected='water'},{label:'Plaats blok',fn:placeBlock}]);
+function placeBlock(){let x=Math.round(player.position.x+Math.sin(player.rotation.y)*2),z=Math.round(player.position.z+Math.cos(player.rotation.y)*2);let material=mats[selected]||mats.grass;let b=box(scene,x,.5,z,.95,1,.95,material);b.userData.kind=selected;blocks.push(b);saveWorld();toast('Blok geplaatst!')}
+document.getElementById('egg').onclick=()=>panel('🥚 Dino-eieren','Kies welk ei je wilt laten uitkomen.',[{label:'🦖 T-Rex ei',fn:()=>hatch('trex')},{label:'🦕 Triceratops ei',fn:()=>hatch('trike')},{label:'🌿 Stego ei',fn:()=>hatch('stego')}]);
+function hatch(type){if(egg){toast('Er ligt al een ei te broeden!');return}egg={type,time:0,mesh:new THREE.Group()};egg.mesh.position.copy(player.position);egg.mesh.position.x+=1.4;scene.add(egg.mesh);let shell=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),mat(0xe8c98c));shell.scale.y=1.35;egg.mesh.add(shell);egg.mesh.userData.shell=shell;toast('Het ei begint te wiebelen!')}
+document.getElementById('help').onclick=()=>panel('❔ Zo speel je','Loop rond, ontdek dieren en bouw je eigen wereld. De dieren bewegen en reageren op hun omgeving. Laat een ei uitkomen en krijg een baby-dino die je volgt. Je bouwwerken en metgezel worden automatisch bewaard op dit apparaat.',[{label:'Begrepen!',fn:()=>{}}]);
+document.getElementById('hello').onclick=()=>{let a=closest();if(a&&a.d<4){toast('Hallo '+a.type+'! 🥰');a.creature.group.rotation.y+=.4}else toast('Loop dichter bij een dino!')};
+function closest(){let best=null,d=999;creatures.concat(baby?[baby]:[]).forEach(c=>{let n=c.group.position.distanceTo(player.position);if(n<d){d=n;best={creature:c,type:c.type,d:n}}});return best}
+function hatchBaby(type){let b=makeDino(type,egg.mesh.position.x,egg.mesh.position.z);b.baby=true;b.group.scale.setScalar(.48);baby=b;saveWorld();egg.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()});scene.remove(egg.mesh);egg=null;toast('Krak! Je baby-dino is geboren! ❤️')}
+const keys={},held={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key===' ' )jump()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();held[d]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>held[d]=false))});
+document.getElementById('jump').onpointerdown=jump;let jumpV=0;function jump(){if(player.position.y<.03)jumpV=6}
+loadWorld();let last=performance.now(),worldT=0;
+function update(dt){worldT+=dt;let f=(keys.w||keys.arrowup||held.up?1:0)-(keys.s||keys.arrowdown||held.down?1:0),side=(keys.d||keys.arrowright||held.right?1:0)-(keys.a||keys.arrowleft||held.left?1:0);let moving=f||side;if(moving){let v=new THREE.Vector3(side,0,-f).normalize();player.position.x+=v.x*dt*5;player.position.z+=v.z*dt*5;player.rotation.y=Math.atan2(v.x,v.z)}player.position.x=THREE.MathUtils.clamp(player.position.x,-13,13);player.position.z=THREE.MathUtils.clamp(player.position.z,-13,13);jumpV-=17*dt;player.position.y=Math.max(0,player.position.y+jumpV*dt);if(player.position.y===0)jumpV=0;legs[0].rotation.x=Math.sin(worldT*11)*(moving?.55:.03);legs[1].rotation.x=-legs[0].rotation.x;arms[0].rotation.x=-legs[0].rotation.x*.6;arms[1].rotation.x=-legs[1].rotation.x*.6;
+ creatures.forEach((c,i)=>{c.phase+=dt*(c.type==='mammoth'?2.1:3.1);let g=c.group;g.position.x=c.home.x+Math.sin(worldT*.35+i)*.55;g.position.z=c.home.z+Math.cos(worldT*.3+i)*.5;g.position.y=Math.abs(Math.sin(c.phase*2))*.035;c.legs.forEach(l=>{let swing=Math.sin(c.phase+l.phase)*.28;l.pivot.rotation.x=swing;l.lowerPivot.rotation.x=Math.max(0,Math.sin(c.phase+l.phase+1))*.22});c.headPivot.rotation.x=Math.sin(c.phase*.65)*.035;c.tailPivot.rotation.y=Math.sin(c.phase*.8)*.13;c.body.rotation.z=Math.sin(c.phase*2)*.018;g.rotation.y=Math.sin(worldT*.25+i)*.15});
+ if(baby){let target=player.position.clone().add(new THREE.Vector3(-1,0,1));let dir=target.sub(baby.group.position);if(dir.length()>1.4){dir.y=0;dir.normalize();baby.group.position.addScaledVector(dir,dt*2.7);baby.group.rotation.y=Math.atan2(dir.x,dir.z)}baby.group.position.y=Math.abs(Math.sin(worldT*7))*.06}
+ if(egg){egg.time+=dt;egg.mesh.position.y=.08+Math.sin(worldT*7)*.07;egg.mesh.rotation.z=Math.sin(worldT*10)*.09;if(egg.time>6){let type=egg.type;hatchBaby(type)}}
+ let target=new THREE.Vector3(player.position.x+9,player.position.y+9,player.position.z+11);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1,player.position.z);
+ let near=closest();document.getElementById('hint').textContent=near&&near.d<5?'Je bent dicht bij een '+near.type+'! Druk op 👋 om hallo te zeggen.':'Wandel rond, ontdek dino’s en bouw je eigen wereld. Je voortgang wordt automatisch opgeslagen.';
+}
+function animate(now){let dt=Math.min((now-last)/1000,.04);last=now;update(dt);saveClock+=dt;if(saveClock>3){saveWorld();saveClock=0}renderer.render(scene,camera);requestAnimationFrame(animate)}requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
