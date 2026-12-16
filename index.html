@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Dino World 3D – versie 24</title>
+<title>Dino World 3D – versie 26</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui;background:#8bd5e6;touch-action:none}canvas{display:block}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(18,40,30,.28) 100%)}
@@ -167,9 +167,9 @@ body.mc #hand.on{display:block}#hand.swing{animation:swing .3s ease-out}@keyfram
 <div id="album"><div class="abox"><button id="aclose">✕</button><h2 id="atitle">🖼️ Mijn fotoalbum</h2><div id="amis"></div><div id="agrid"></div><div id="abtns"></div></div></div>
 <div id="shop"><div class="sbox2"><button id="shclose">✕</button><span id="scoins"></span><h2>🛒 Winkel</h2><div id="stabs"><button data-t="hat">🎩 Hoeden</button><button data-t="shirt">👕 Kleuren</button><button data-t="egg">🥚 Dino-eieren</button></div><div id="sgrid"></div></div></div>
 <div id="lvlup"><div class="rain"></div><b></b><p></p></div>
-<div id="start"><div class="sbox"><h1>🦖 Dino World</h1><p>Kies je avontuur!</p><div id="sver">Versie 24 · 14 december 2026</div><div id="scards"></div><button id="fastbtn"></button></div></div><div id="joyzone"></div><div id="joy"><div id="knob"></div></div>
+<div id="start"><div class="sbox"><h1>🦖 Dino World</h1><p>Kies je avontuur!</p><div id="sver">Versie 26 · 15 december 2026</div><div id="scards"></div><button id="fastbtn"></button></div></div><div id="joyzone"></div><div id="joy"><div id="knob"></div></div>
 <div id="hud"><div class="top">
- <div class="row"><div class="lcol"><div class="pill" id="title">🦖 DINO WORLD<small id="ver">v24</small></div><div class="pill" id="wallet"><span id="coins">🪙 0</span><span id="xpw"><b id="xplvl">Lvl 1</b><i><u id="xpfill"></u></i></span><span id="gems">💎 0</span><span id="inv"></span></div></div>
+ <div class="row"><div class="lcol"><div class="pill" id="title">🦖 DINO WORLD<small id="ver">v26</small></div><div class="pill" id="wallet"><span id="coins">🪙 0</span><span id="xpw"><b id="xplvl">Lvl 1</b><i><u id="xpfill"></u></i></span><span id="gems">💎 0</span><span id="inv"></span></div></div>
  <div class="actions"><button id="bag">🎒 Bouwen</button><button id="shopbtn">🛒 Winkel</button><button id="mute">🔊</button><button id="morebtn">☰</button>
   <div id="more"><button id="egg">🥚 Dino-ei</button><button id="levels">🗺️ Levels</button><button id="book">📖 Boek</button><button id="help">❔ Hulp</button><button id="restartlv">🔄 Level opnieuw starten</button><button id="reset">↻ Nieuw spel</button></div></div></div>
  <div id="raceHud"><span id="rpos"></span><span id="rlap"></span><span id="rstar"></span></div>
@@ -1385,6 +1385,7 @@ function startRunner(){
 // caves & ores, water, animals that breed, farming, doors, beds, chests, flying
 // =====================================================================
 function startBuilder(){
+ const BIG=(localStorage.getItem('mc-world')||'big')==='big',KP=BIG?'mcB-':'mc-';
  const{$,toast,panel,hide}=levelUI();
  hide(['bag','egg','book','compass','inv','gems']);
  document.querySelector('.pill').firstChild.textContent='⛏️ BOUWWERELD ';$('raceHud').style.display='flex';
@@ -1395,7 +1396,7 @@ function startBuilder(){
  const invB=document.createElement('button');invB.id='invbtn';invB.textContent='📦 Blokken';$('shopbtn').before(invB);
  $('cross').style.display='block';const hot=$('hotbar');hot.style.display='flex';
  $('help').onclick=()=>panel('❔ Zo werkt de Bouwwereld','Lopen met de joystick, rondkijken door te vegen. Hou ⛏️ ingedrukt om te breken, druk 🧱 om te bouwen of iets te gebruiken (deur, bed, kist, werkbank). 📦 = alle blokken. ✈️ = vliegen. 🎥 = jezelf zien. Plant 🌱 zaadjes op gras, oogst de tarwe 🌾 en geef die aan koeien en schapen: twee verliefde dieren krijgen een baby! Kippen eten zaadjes. ’s Nachts wordt het donker: zet 🔥 fakkels neer of slaap in een 🛏️ bed. Zoek grotten met ertsen 💎 en schatkisten! Zit je vast? Druk op 🪜 (naar buiten) of kijk naar je voeten en tik 🧱: dan bouw je een torentje omhoog. Geef een hond een 🦴 bot en hij wordt je vriend. ’s Nachts komen grappige nachtmonsters: hak ze met ⛏️ of je 🗡️ zwaard tot ze in sterretjes veranderen! Ze doen je geen pijn, en bij 🔥 fakkels blijven ze weg. Monsters uitzetten kan in het ⏸-menu. Met de 🎣 hengel kun je vissen in het water. Computer: WASD, muis slepen, klik = breken, rechtsklik = bouwen, 1-9 = blok, spatie = springen.',[{label:'Begrepen!',fn:()=>{}}]);
- $('reset').textContent='↻ Nieuwe bouwwereld';$('reset').onclick=()=>{if(confirm('Wil je een helemaal nieuwe bouwwereld (met grotten, biomen en water)? Alles wat je gebouwd hebt verdwijnt.')){['mc-edits','mc-player','mc-chests','mc-time','mc-inv','mc-mobs'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('mc-gen','3');['mc-home','mc-quest','mc-carts'].forEach(k=>localStorage.removeItem(k));location.reload()}};
+ $('reset').textContent='↻ Nieuwe bouwwereld';$('reset').onclick=()=>{if(confirm('Wil je een helemaal nieuwe bouwwereld (met grotten, biomen en water)? Alles wat je gebouwd hebt verdwijnt.')){[KP+'edits',KP+'player',KP+'chests',KP+'time',KP+'inv',KP+'mobs'].forEach(k=>localStorage.removeItem(k));localStorage.setItem(KP+'gen',BIG?'4':'3');[KP+'home',KP+'quest',KP+'carts'].forEach(k=>localStorage.removeItem(k));location.reload()}};
  const joy=makeJoystick();document.body.classList.add('mc');const crossEl=$('cross');
  const homeFab=Object.assign(document.createElement('button'),{id:'homefab',textContent:'🏠'});homeFab.setAttribute('aria-label','Naar huis');
  const pauseFab=Object.assign(document.createElement('button'),{id:'pausefab',textContent:'⏸'});pauseFab.setAttribute('aria-label','Pauze');
@@ -1405,8 +1406,8 @@ function startBuilder(){
   const step=now=>{const p=Math.min(1,(now-t0)/ms);btn.style.setProperty('--p',p);if(p>=1){stop();fn();return}raf=requestAnimationFrame(step)};
   btn.addEventListener('pointerdown',e=>{e.preventDefault();t0=performance.now();raf=requestAnimationFrame(step)});['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,stop))}
  pauseFab.onclick=()=>{window.PAUSED=true;pauseMenu.classList.add('open')};
- pauseMenu.querySelector('.pgrid').insertAdjacentHTML('afterbegin','<button data-a="up">☀️<b>Naar buiten</b></button>');pauseMenu.querySelector('.pgrid').insertAdjacentHTML('beforeend','<button data-a="restart">🔄<b>Opnieuw</b></button><button data-a="newworld">🌍<b>Nieuwe wereld</b></button><button data-a="shop">🛒<b>Winkel</b></button><button data-a="sound">'+(MUTED?'🔇':'🔊')+'<b>Geluid</b></button><button data-a="help">❔<b>Hulp</b></button><button data-a="night">🌗<b>Dag / nacht</b></button><button data-a="mons">'+(localStorage.getItem('mc-monsters')==='0'?'🚫':'👾')+'<b>Monsters '+(localStorage.getItem('mc-monsters')==='0'?'uit':'aan')+'</b></button>');pauseMenu.querySelector('h2').insertAdjacentHTML('beforeend',' <small style="font-size:13px;color:#376b54">'+document.getElementById('ver').textContent+'</small>');
- pauseMenu.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;pauseMenu.classList.remove('open');window.PAUSED=false;if(a==='home')homeFab.click();if(a==='up')upB.onclick();if(a==='restart')$('restartlv').click();if(a==='newworld')$('reset').click();if(a==='levels')document.getElementById('levels').click();if(a==='shop')document.getElementById('shopbtn').click();if(a==='help')$('help').click();if(a==='night'){window.__mcTime&&window.__mcTime()}if(a==='mons'){window.__mcMons&&window.__mcMons()}if(a==='sound'){setMuted(!MUTED);const sb=pauseMenu.querySelector('[data-a=sound]');sb.firstChild.textContent=MUTED?'🔇':'🔊'}};
+ pauseMenu.querySelector('.pgrid').insertAdjacentHTML('afterbegin','<button data-a="up">☀️<b>Naar buiten</b></button>');pauseMenu.querySelector('.pgrid').insertAdjacentHTML('beforeend','<button data-a="restart">🔄<b>Opnieuw</b></button><button data-a="newworld">🌍<b>Nieuwe wereld</b></button><button data-a="shop">🛒<b>Winkel</b></button><button data-a="sound">'+(MUTED?'🔇':'🔊')+'<b>Geluid</b></button><button data-a="help">❔<b>Hulp</b></button><button data-a="night">🌗<b>Dag / nacht</b></button><button data-a="world">🗺️<b>'+(BIG?'Oude wereld':'Grote wereld')+'</b></button><button data-a="mons">'+(localStorage.getItem('mc-monsters')==='0'?'🚫':'👾')+'<b>Monsters '+(localStorage.getItem('mc-monsters')==='0'?'uit':'aan')+'</b></button>');pauseMenu.querySelector('h2').insertAdjacentHTML('beforeend',' <small style="font-size:13px;color:#376b54">'+document.getElementById('ver').textContent+'</small>');
+ pauseMenu.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;pauseMenu.classList.remove('open');window.PAUSED=false;if(a==='home')homeFab.click();if(a==='up')upB.onclick();if(a==='restart')$('restartlv').click();if(a==='newworld')$('reset').click();if(a==='levels')document.getElementById('levels').click();if(a==='shop')document.getElementById('shopbtn').click();if(a==='help')$('help').click();if(a==='world'){const to=BIG?'small':'big';if(confirm(BIG?'Naar je oude (kleine) wereld? Je grote wereld blijft bewaard.':'Naar de grote wereld? Je oude wereld blijft bewaard.')){try{localStorage.setItem('mc-world',to)}catch(e){}location.reload()}}if(a==='night'){window.__mcTime&&window.__mcTime()}if(a==='mons'){window.__mcMons&&window.__mcMons()}if(a==='sound'){setMuted(!MUTED);const sb=pauseMenu.querySelector('[data-a=sound]');sb.firstChild.textContent=MUTED?'🔇':'🔊'}};
  // ---------- block types ----------
  const BL=[];const B=(id,n,t,o={})=>{BL[id]={n,t:Array.isArray(t)?t:[t,t,t],...o}};
  const plant={ns:1,shape:'cross',tr:1,h:.05};
@@ -1574,7 +1575,7 @@ function startBuilder(){
   const g=document.createElement('div');g.className='igrid';CATS[invTab][1].forEach(id=>{const d=document.createElement('div');d.className='islot'+(id===hotIds[selI]?' cur':'');d.innerHTML='<i style="background-image:url('+iconURL(id)+')"></i><span>'+BL[id].n+'</span>';d.onclick=()=>{hotIds[selI]=id;try{localStorage.setItem('mc-hotbar',JSON.stringify(hotIds))}catch(e){}renderHot();invEl.style.display='none';toast('✅ '+BL[id].n,900);sfx(700,.08,'triangle',.08)};g.append(d)});cats.append(g);cats.scrollTop=0;invEl.style.display='flex'}
  invEl.querySelector('.x').onclick=()=>invEl.style.display='none';invB.onclick=openInv;
  // ---------- world generation ----------
- const W=96,D=96,H=48,SEA=8,vox=new Uint8Array(W*D*H),I=(x,y,z)=>x+z*W+y*W*D;
+ const W=BIG?256:96,D=W,H=48,SEA=8,vox=new Uint8Array(W*D*H),I=(x,y,z)=>x+z*W+y*W*D;
  const inb=(x,y,z)=>x>=0&&z>=0&&x<W&&z<D&&y>=0&&y<H;
  const getM=(x,y,z)=>inb(x,y,z)?vox[I(x,y,z)]:0;
  const solidAt=(x,y,z)=>{if(x<0||z<0||x>=W||z>=D||y<0)return true;if(y>=H)return false;const id=vox[I(x,y,z)];return id>0&&!BL[id].ns};
@@ -1583,10 +1584,40 @@ function startBuilder(){
  const fbm=(x,y,s)=>vn(x,y,s)*.6+vn(x*2.2,y*2.2,s+5)*.3+vn(x*4.5,y*4.5,s+9)*.1;
  const vn3=(x,y,z)=>(vn(x+z*.71,y-z*.37,31)+vn(y+x*.53,z+x*.29,37))*.5;
  const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
- const CX=48,CZ=48;let seed2=11;const r2=()=>((seed2=(seed2*16807)%2147483647)-1)/2147483646;
- const GEN=localStorage.getItem('mc-gen')||(localStorage.getItem('mc-edits')?'1':'3');try{localStorage.setItem('mc-gen',GEN)}catch(e){}
+ const CX=W/2|0,CZ=D/2|0;let seed2=11;const r2=()=>((seed2=(seed2*16807)%2147483647)-1)/2147483646;
+ const GEN=BIG?'4':(localStorage.getItem(KP+'gen')||(localStorage.getItem(KP+'edits')?'1':'3'));try{localStorage.setItem(KP+'gen',GEN)}catch(e){}
  const hAt=[],biome=[];
- if(GEN==='1'){ // the original world (keeps everything your son already built in the right place)
+ if(GEN==='4'){ // the BIG world: 256 x 256, wide biomes and a big flat building field at the start
+  const tops=[];
+  for(let x=0;x<W;x++)for(let z=0;z<D;z++){const dc=Math.hypot(x-CX,z-CZ),bn=fbm(x*.0075+11,z*.0075+3,41),temp=fbm(x*.006+40,z*.006,21),wet=fbm(x*.007,z*.007+70,43);
+   const home_=smooth(44,30,dc),flat=Math.max(smooth(.48,.4,bn),home_),mount=smooth(.62,.84,bn)*26*(1-flat),ocean=smooth(.37,.27,wet)*11*(1-home_);
+   const hills=(fbm(x*.025,z*.025,11)-.5)*12+(fbm(x*.08,z*.08,12)-.5)*2;
+   let h=Math.round(12+hills*(1-flat*.92)+mount-ocean);if(dc<28)h=12;h=Math.max(3,Math.min(H-10,h));hAt[x+z*W]=h;
+   const bm=dc<32?'plains':h<=SEA+1?'beach':temp>.58?'desert':(temp<.4||h>=30)?'snow':mount>8?'mountain':flat>.5?'plains':fbm(x*.02,z*.02,23)>.55?'birch':'forest';biome[x+z*W]=bm;
+   for(let y=0;y<=h;y++){let id;if(y===0)id=21;else if(y<h-3){const r=r2();id=r<.012&&y<10?25:r<.03&&y<14?20:r<.06&&y<22?24:r<.1?23:3}else if(y<h)id=(bm==='desert'||bm==='beach')?4:2;else id=(bm==='desert'||bm==='beach')?4:bm==='snow'?19:bm==='mountain'&&h>24?3:1;vox[I(x,y,z)]=id}
+   if(dc>34)for(let y=2;y<h-4;y++)if(vn3(x*.09,y*.13,z*.09)>.66)vox[I(x,y,z)]=0}
+  // trees: dense forests, open plains (great for building), cactus in the desert
+  const occ=new Set();for(let k=0;k<5200;k++){const x=3+(r2()*(W-6)|0),z=3+(r2()*(D-6)|0),h=hAt[x+z*W],bm=biome[x+z*W],top=vox[I(x,h,z)];if(h<=SEA+1||Math.hypot(x-CX,z-CZ)<34)continue;
+   let near=false;for(let a=-2;a<=2&&!near;a++)for(let b=-2;b<=2;b++)if(occ.has((x+a)+','+(z+b))){near=true;break}if(near)continue;
+   const p={forest:.9,birch:.9,snow:.55,mountain:.15,plains:.04,desert:.12,beach:0}[bm]||0;if(r2()>p)continue;
+   if(bm==='desert'){if(top===4){for(let y=1;y<=2+(r2()*2|0);y++)vox[I(x,h+y,z)]=30;occ.add(x+','+z)}continue}
+   if(top!==1&&top!==19)continue;occ.add(x+','+z);
+   const[log,leaf]=bm==='snow'?[51,52]:bm==='birch'?[49,50]:[5,7];const th=bm==='snow'?6+(r2()*2|0):4+(r2()*2|0);for(let y=1;y<=th;y++)vox[I(x,h+y,z)]=log;
+   if(bm==='snow'){for(let y=2;y<=th+1;y++){const r=Math.max(0,Math.min(2,Math.floor((th+1-y)/2)));for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.abs(dx)+Math.abs(dz)>r+1)continue;const yy=h+y;if(yy<H&&!vox[I(x+dx,yy,z+dz)])vox[I(x+dx,yy,z+dz)]=leaf}}if(h+th+2<H)vox[I(x,h+th+2,z)]=leaf}
+   else for(let y=th-1;y<=th+2;y++){const r=y<th+1?2:1;for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.abs(dx)===r&&Math.abs(dz)===r&&r2()<.6)continue;const yy=h+y;if(yy<H&&!vox[I(x+dx,yy,z+dz)])vox[I(x+dx,yy,z+dz)]=leaf}}}
+  for(let k=0;k<500;k++){const x=r2()*W|0,z=r2()*D|0,h=hAt[x+z*W];if(Math.hypot(x-CX,z-CZ)<34)continue;if(vox[I(x,h,z)]===1&&!vox[I(x,h+1,z)]&&r2()<.15)vox[I(x,h+1,z)]=r2()<.5?31:32}
+  // cave entrances with stairs and torches
+  {let made=0;for(let t=0;t<2000&&made<12;t++){const a=r2()*6.28,ds=40+r2()*90;let x=Math.round(CX+Math.cos(a)*ds),z=Math.round(CZ+Math.sin(a)*ds);
+   const[dx,dz]=[[1,0],[-1,0],[0,1],[0,-1]][r2()*4|0],qx=-dz,qz=dx;if(x<8||z<8||x>W-9||z>D-9||hAt[x+z*W]<=SEA+1)continue;
+   let y=hAt[x+z*W]+1;const path=[];let hit=false;
+   for(let st=0;st<22&&y>3;st++){path.push([x,y,z]);x+=dx;z+=dz;y--;if(x<3||z<3||x>W-4||z>D-4)break;if(st>3&&!vox[I(x,y-1,z)]){hit=true;break}}
+   if(!hit)continue;made++;
+   path.forEach(([X,Y,Z],st)=>{for(const[ox,oz]of[[0,0],[qx,qz]]){for(let k=0;k<3;k++)vox[I(X+ox,Y+k,Z+oz)]=0;if(!vox[I(X+ox,Y-1,Z+oz)])vox[I(X+ox,Y-1,Z+oz)]=22}
+    if(st%4===2&&vox[I(X-qx,Y,Z-qz)])vox[I(X+qx,Y,Z+qz)]=40})}}
+  // starter camp at the edge of the big flat field + a fence-post marker of the building field
+  {const h=12,cx=CX+16,cz=CZ-16;vox[I(cx,h+1,cz)]=34;vox[I(cx+1,h+1,cz)]=35;vox[I(cx-1,h+1,cz)]=40;vox[I(cx,h+1,cz+3)]=39;vox[I(cx+1,h+1,cz+3)]=40;for(let dx=0;dx<3;dx++)vox[I(cx-6+dx,h+1,cz+6)]=12;
+   for(const[a,b]of[[-24,-24],[24,-24],[-24,24],[24,24],[0,-24],[0,24],[-24,0],[24,0]]){vox[I(CX+a,h+1,CZ+b)]=5;vox[I(CX+a,h+2,CZ+b)]=40}}
+ }else if(GEN==='1'){ // the original world (keeps everything your son already built in the right place)
   for(let x=0;x<W;x++)for(let z=0;z<D;z++){let h=Math.floor(8+fbm(x*.04,z*.04,11)*8+smooth(.55,.78,fbm(x*.014,z*.014,12))*16);const dc=Math.hypot(x-CX,z-CZ);if(dc<9)h=Math.round(h+(12-h)*smooth(9,5,dc));h=Math.min(h,34);hAt[x+z*W]=h;biome[x+z*W]='plains';
    for(let y=0;y<=h;y++){let id=y===0?21:y<h-3?(r2()<.03&&y<h-5?20:3):y<h?(h<=SEA?4:2):(h<=SEA+1?4:h>=26?19:1);vox[I(x,y,z)]=id}}
   const trees=[];for(let k=0;k<260;k++){const x=3+(r2()*(W-6)|0),z=3+(r2()*(D-6)|0),h=hAt[x+z*W];if(vox[I(x,h,z)]!==1||Math.hypot(x-CX,z-CZ)<8||trees.some(t=>Math.abs(t[0]-x)<4&&Math.abs(t[1]-z)<4))continue;trees.push([x,z]);
@@ -1620,13 +1651,13 @@ function startBuilder(){
  for(let x=0;x<W;x++)for(let z=0;z<D;z++){const h=hAt[x+z*W];for(let y=h+1;y<=SEA;y++)if(!vox[I(x,y,z)])vox[I(x,y,z)]=(y===SEA&&biome[x+z*W]==='snow')?29:48;
   if(h>SEA&&vox[I(x,h,z)]===1&&!vox[I(x,h+1,z)]){const r=hash(x,z,77);if(r<.07)vox[I(x,h+1,z)]=43;else if(r<.09)vox[I(x,h+1,z)]=r<.08?41:42}}
  // treasure chests hidden in the world
- const genChests=new Set();{let n=0,tries=0;while(n<8&&tries++<3000){const x=4+(r2()*(W-8)|0),z=4+(r2()*(D-8)|0);let y=1+(r2()*(hAt[x+z*W]-1)|0);if(n<3)y=hAt[x+z*W]+1;if(Math.hypot(x-CX,z-CZ)<6)continue;
+ const genChests=new Set();{let n=0,tries=0;while(n<(BIG?26:8)&&tries++<6000){const x=4+(r2()*(W-8)|0),z=4+(r2()*(D-8)|0);let y=1+(r2()*(hAt[x+z*W]-1)|0);if(n<3)y=hAt[x+z*W]+1;if(Math.hypot(x-CX,z-CZ)<6)continue;
   if(!vox[I(x,y,z)]&&solidAt(x,y-1,z)&&getM(x,y-1,z)!==48){vox[I(x,y,z)]=36;genChests.add(I(x,y,z));n++}}}
- let openedChests=new Set();try{openedChests=new Set(JSON.parse(localStorage.getItem('mc-chests')||'[]'))}catch(e){}
+ let openedChests=new Set();try{openedChests=new Set(JSON.parse(localStorage.getItem(KP+'chests')||'[]'))}catch(e){}
  const gen0=vox.slice();
  // apply saved edits
- const edits=new Map();try{(JSON.parse(localStorage.getItem('mc-edits')||'[]')).forEach(([i,id])=>{if(BL[id]||id===0){edits.set(i,id);vox[i]=id}})}catch(e){}
- let saveT2=0;const saveEdits=()=>{clearTimeout(saveT2);saveT2=setTimeout(()=>{try{localStorage.setItem('mc-edits',JSON.stringify([...edits]))}catch(e){toast('⚠️ Opslaan lukt niet: het geheugen is vol',3000)}},800)};
+ const edits=new Map();try{(JSON.parse(localStorage.getItem(KP+'edits')||'[]')).forEach(([i,id])=>{if(BL[id]||id===0){edits.set(i,id);vox[i]=id}})}catch(e){}
+ let saveT2=0;const saveEdits=()=>{clearTimeout(saveT2);saveT2=setTimeout(()=>{try{localStorage.setItem(KP+'edits',JSON.stringify([...edits]))}catch(e){toast('⚠️ Opslaan lukt niet: het geheugen is vol',3000)}},800)};
  // ---------- light: sky columns + torches/lamps ----------
  const colTop=new Int16Array(W*D);const updCol=(x,z)=>{let y=H-1;while(y>0&&!opq(vox[I(x,y,z)]))y--;colTop[x+z*W]=y};for(let x=0;x<W;x++)for(let z=0;z<D;z++)updCol(x,z);
  const skyAt=(x,y,z)=>{if(x<0||z<0||x>=W||z>=D)return 1;const t=colTop[x+z*W];return y>t?1:Math.max(0,1-(t-y+1)*.28)};
@@ -1670,7 +1701,6 @@ function startBuilder(){
   const k=ek(cx,cz);if(chunks[k]){chunks[k].forEach(m=>{scene.remove(m);m.geometry.dispose()})}
   const mk=(A,mat,shadow)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(A.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(A.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(A.c,3));g.setAttribute('aLight',new THREE.Float32BufferAttribute(A.l,2));g.setIndex(A.i);g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m};
   chunks[k]=[mk(S,vmat,true),Wt.i.length?mk(Wt,wmat,false):null].filter(Boolean)}
- for(let cx=0;cx<NC;cx++)for(let cz=0;cz<NC;cz++)buildChunk(cx,cz);
  const dirty=new Set();
  function setBlock(x,y,z,id){if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return;const i=I(x,y,z),old=vox[i];if(old===id)return;vox[i]=id;if(id===gen0[i])edits.delete(i);else edits.set(i,id);saveEdits();updCol(x,z);
   const cx=Math.floor(x/CS),cz=Math.floor(z/CS),lightChange=(old&&BL[old].light)||(id&&BL[id].light);
@@ -1747,30 +1777,35 @@ function startBuilder(){
   const mob={type,g,legs,head,eyes,tail,pos:new THREE.Vector3(x,y,z),yaw:Math.random()*6.28,tgt:null,t:Math.random()*3,vy:0,love:0,baby:!!baby,age:0,hop:0,woolCol,ph:Math.random()*6};g.scale.setScalar(baby?.55:1);return mob}
  const mobs=[];
  const collar=m=>{if(!m.collar){m.collar=box(m.g,0,.86,.36,.46,.1,.1,M({color:0xe02a2a}))}};
- const saveMobs=()=>{try{localStorage.setItem('mc-mobs',JSON.stringify(mobs.map(m=>[m.type,+m.pos.x.toFixed(2),+m.pos.y.toFixed(2),+m.pos.z.toFixed(2),m.baby?1:0,m.age|0,m.woolCol||0,m.tame?1:0])))}catch(e){}};
- let savedM=null;try{savedM=JSON.parse(localStorage.getItem('mc-mobs')||'null')}catch(e){}
+ const saveMobs=()=>{try{localStorage.setItem(KP+'mobs',JSON.stringify(mobs.map(m=>[m.type,+m.pos.x.toFixed(2),+m.pos.y.toFixed(2),+m.pos.z.toFixed(2),m.baby?1:0,m.age|0,m.woolCol||0,m.tame?1:0])))}catch(e){}};
+ let savedM=null;try{savedM=JSON.parse(localStorage.getItem(KP+'mobs')||'null')}catch(e){}
  if(Array.isArray(savedM)&&savedM.length){savedM.forEach(([t,x,y,z,b,age,w,tame])=>{if(!MOB[t])return;const m=makeMob(t,x,y+.3,z,!!b,w||null);m.age=age||0;m.tame=!!tame;if(m.tame)collar(m);mobs.push(m)});if(!mobs.some(m=>m.type==='dog')){for(let k=0;k<2;k++){const x=CX+8+k*3,z=CZ-6;mobs.push(makeMob('dog',x+.5,hAt[x+z*W]+1,z+.5,false,k?0xd8b080:null))}}}
  else {const spawnOn=(type,n,col)=>{let k=0,tries=0;while(k<n&&tries++<400){const x=4+(Math.random()*(W-8)|0),z=4+(Math.random()*(D-8)|0),h=hAt[x+z*W];const top=vox[I(x,h,z)];if((top!==1&&top!==19)||Math.hypot(x-CX,z-CZ)>34||solidAt(x,h+1,z))continue;mobs.push(makeMob(type,x+.5,h+1,z+.5,false,col?col():null));k++}};
   spawnOn('pig',4);spawnOn('cow',4);spawnOn('sheep',4,()=>[0xf2f2f2,0xf2f2f2,0xf2f2f2,0x2a2a2a,0xf0a0c0,0x8a6a4a][Math.random()*6|0]);spawnOn('chicken',5);spawnOn('dog',2,()=>[0xb8b8b8,0xd8b080][Math.random()*2|0])}
  // ---------- player ----------
  const pos=new THREE.Vector3(CX+.5,hAt[CX+CZ*W]+1.05,CZ+.5),vel=new THREE.Vector3();let yaw=Math.PI*.75,pitch=-.15,onGround=false,third=false,jumpHeld=false,downHeld=false,flying=false,breakT=0,breaking=false,worldT=0,placed=0;
- try{const s=JSON.parse(localStorage.getItem('mc-player')||'null');if(s&&isFinite(s.x)){pos.set(s.x,s.y,s.z);yaw=s.yaw||yaw}}catch(e){}
- const invS={wheat:6,diamonds:0};try{Object.assign(invS,JSON.parse(localStorage.getItem('mc-inv')||'{}'))}catch(e){}
- const saveInv=()=>{try{localStorage.setItem('mc-inv',JSON.stringify(invS))}catch(e){}};
+ try{const s=JSON.parse(localStorage.getItem(KP+'player')||'null');if(s&&isFinite(s.x)){pos.set(s.x,s.y,s.z);yaw=s.yaw||yaw}}catch(e){}
+ const VIEW=BIG?6:99;
+ {const pcx=Math.floor(pos.x/CS),pcz=Math.floor(pos.z/CS),R0=BIG?3:99;for(let cx=0;cx<NC;cx++)for(let cz=0;cz<NC;cz++)if(Math.max(Math.abs(cx-pcx),Math.abs(cz-pcz))<=R0)buildChunk(cx,cz)}
+ function streamChunks(){const pcx=Math.floor(pos.x/CS),pcz=Math.floor(pos.z/CS);let n=0;
+  for(let r=0;r<=VIEW&&n<2;r++)for(let a=-r;a<=r&&n<2;a++)for(let b=-r;b<=r&&n<2;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;const cx=pcx+a,cz=pcz+b;if(cx<0||cz<0||cx>=NC||cz>=NC||chunks[ek(cx,cz)])continue;buildChunk(cx,cz);n++}
+  for(const k in chunks){const[a,b]=k.split(',').map(Number);if(Math.max(Math.abs(a-pcx),Math.abs(b-pcz))>VIEW+1){chunks[k].forEach(m=>{scene.remove(m);m.geometry.dispose()});delete chunks[k]}}}
+ const invS={wheat:6,diamonds:0};try{Object.assign(invS,JSON.parse(localStorage.getItem(KP+'inv')||'{}'))}catch(e){}
+ const saveInv=()=>{try{localStorage.setItem(KP+'inv',JSON.stringify(invS))}catch(e){}};
  const PR=.3,PH=1.75,EYE=1.6;player.visible=false;
  const say=t=>{if(MUTED)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
  let wallHit=false;
  const QUESTS=[['🌱','Plant drie zaadjes','plant',3],['🐷','Aai een varken','petpig',1],['🧱','Bouw twintig blokken','place',20],['🔥','Zet twee fakkels neer','torch',2],['🌾','Oogst twee keer tarwe','harvest',2],['🛏️','Zet een bed neer','bed',1],['🐶','Geef een hond een bot','tame',1],['🍼','Laat een baby-dier geboren worden','baby',1],['⛏️','Vind een erts in een grot','ore',1],['🎁','Vind een schatkist','chest',1],['🎣','Vang een vis','fish',1],['💥','Laat TNT ontploffen','tnt',1],['👾','Versla drie nachtmonsters','monster',3]];
- let qi=+localStorage.getItem('mc-quest')||0,qn=0;
+ let qi=+localStorage.getItem(KP+'quest')||0,qn=0;
  const qEl=document.createElement('button');qEl.id='mcquest';document.body.append(qEl);
  const curQ=()=>QUESTS[qi%QUESTS.length];
  function qRender(){const q=curQ();qEl.innerHTML='<b>🎯 '+q[0]+'</b> '+q[1]+' <span>'+'●'.repeat(Math.min(qn,10))+'○'.repeat(Math.max(0,Math.min(q[3],10)-qn))+'</span>'}
  qEl.onclick=()=>say(curQ()[1]);
  function quest(ev){const q=curQ();if(ev!==q[2])return;qn++;
-  if(qn>=q[3]){qi++;qn=0;try{localStorage.setItem('mc-quest',qi)}catch(e){}fanfare();addCoins(10);addXP(10);toast('🏆 Opdracht klaar! +10 🪙',2200);say('Goed gedaan!');setTimeout(()=>say('Nieuwe opdracht: '+curQ()[1]),2300)}
+  if(qn>=q[3]){qi++;qn=0;try{localStorage.setItem(KP+'quest',qi)}catch(e){}fanfare();addCoins(10);addXP(10);toast('🏆 Opdracht klaar! +10 🪙',2200);say('Goed gedaan!');setTimeout(()=>say('Nieuwe opdracht: '+curQ()[1]),2300)}
   else sfx(880,.08,'triangle',.08,1.3);qRender()}
  qRender();setTimeout(()=>say(curQ()[1]),3500);
- let home=null;try{home=JSON.parse(localStorage.getItem('mc-home')||'null')}catch(e){}
+ let home=null;try{home=JSON.parse(localStorage.getItem(KP+'home')||'null')}catch(e){}
  let bob=null;const bobMat=M({color:0xff3a3a});
  function castRod(){if(bob){if(bob.bite>0)catchFish();else{scene.remove(bob.m);bob=null}return}
   const h=raycast(eye,dir,9,false);if(!h||h.id!==48){toast('🎣 Kijk naar het water en tik 🧱',1300);say('Kijk naar het water');return}
@@ -1835,17 +1870,17 @@ function startBuilder(){
   if(h.id===11){setBlock(h.x,h.y,h.z,0);flush();ignite(h.x,h.y,h.z);toast('💥 Wegwezen! De TNT ontploft!',1500);return}
   if(h.id===36&&genChests.has(i)&&!openedChests.has(i))openChest(i,h);
   setBlock(h.x,h.y,h.z,0);flush();chips(h.x,h.y,h.z,h.id);crunch(h.id);addXP(1);
-  if(h.id===39&&home&&home+''===[h.x,h.y,h.z]+''){home=null;localStorage.removeItem('mc-home')}
+  if(h.id===39&&home&&home+''===[h.x,h.y,h.z]+''){home=null;localStorage.removeItem(KP+'home')}
   const ore=BL[h.id].ore;if(ore){quest('ore');addCoins(ore,new THREE.Vector3(h.x+.5,h.y+1,h.z+.5));coinSfx();if(h.id===25){invS.diamonds++;saveInv();fanfare();toast('💎 Een DIAMANT! +10 🪙',1500)}}
   if(h.id===47){quest('harvest');const w=1+(Math.random()<.5?1:0);invS.wheat+=w;saveInv();addCoins(1);toast('🌾 +'+w+' tarwe! Je hebt er nu '+invS.wheat,1200)}
   const above=getM(h.x,h.y+1,h.z);if(above&&BL[above].shape==='cross'&&above!==40){setBlock(h.x,h.y+1,h.z,0);flush()}}
  function breakOnce(){if(target&&target.mon){if(atkCD<=0)hitMon(target.mon);return}if(target&&target.mob)petMob(target.mob);else if(target)breakAt(target)}
- function openChest(i,h){openedChests.add(i);try{localStorage.setItem('mc-chests',JSON.stringify([...openedChests]))}catch(e){}fanfare();addCoins(25,new THREE.Vector3(h.x+.5,h.y+1.3,h.z+.5));addXP(15);invS.wheat+=3;saveInv();
+ function openChest(i,h){openedChests.add(i);try{localStorage.setItem(KP+'chests',JSON.stringify([...openedChests]))}catch(e){}fanfare();addCoins(25,new THREE.Vector3(h.x+.5,h.y+1.3,h.z+.5));addXP(15);invS.wheat+=3;saveInv();
   quest('chest');for(let k=0;k<20;k++)chips(h.x,h.y+.5,h.z,10,1,4);toast('🎁 Een schatkist! +25 🪙 en 3 🌾',2200)}
  function useBlock(h){const b=BL[h.id],i=I(h.x,h.y,h.z);
   if(b.use==='door'){const to=h.id===37?38:37;if(to===37){vox[i]=37;const blk=hitsAABB()||mobs.some(m=>Math.floor(m.pos.x)===h.x&&Math.floor(m.pos.z)===h.z&&Math.abs(m.pos.y-h.y)<1.5);vox[i]=38;if(blk){toast('🚪 Stap eerst even uit de deuropening!',1200);return true}}
    setBlock(h.x,h.y,h.z,to);const up=getM(h.x,h.y+1,h.z);if(up===37||up===38)setBlock(h.x,h.y+1,h.z,to);const dn=getM(h.x,h.y-1,h.z);if(dn===37||dn===38)setBlock(h.x,h.y-1,h.z,to);flush();noiseS(300,.2,.6);return true}
-  if(b.use==='bed'){if(!home||home+''!==[h.x,h.y,h.z]+''){home=[h.x,h.y,h.z];try{localStorage.setItem('mc-home',JSON.stringify(home))}catch(e){}toast('🏠 Dit bed is nu je thuis! Het pijltje wijst je de weg terug.',2400);say('Dit bed is nu je thuis');if(day>.35)return true}if(day>.35){toast('😴 Je kunt alleen ’s nachts slapen. Het is nu dag!',1600);return true}const f=$('flash');f.style.background='#000';f.style.transition='opacity .6s';f.style.opacity=1;setTimeout(()=>{tday=.02;toast('☀️ Goedemorgen! Lekker geslapen?',2000);f.style.opacity=0;setTimeout(()=>f.style.background='#fff',700)},900);return true}
+  if(b.use==='bed'){if(!home||home+''!==[h.x,h.y,h.z]+''){home=[h.x,h.y,h.z];try{localStorage.setItem(KP+'home',JSON.stringify(home))}catch(e){}toast('🏠 Dit bed is nu je thuis! Het pijltje wijst je de weg terug.',2400);say('Dit bed is nu je thuis');if(day>.35)return true}if(day>.35){toast('😴 Je kunt alleen ’s nachts slapen. Het is nu dag!',1600);return true}const f=$('flash');f.style.background='#000';f.style.transition='opacity .6s';f.style.opacity=1;setTimeout(()=>{tday=.02;toast('☀️ Goedemorgen! Lekker geslapen?',2000);f.style.opacity=0;setTimeout(()=>f.style.background='#fff',700)},900);return true}
   if(b.use==='chest'){if(genChests.has(i)&&!openedChests.has(i))openChest(i,h);else{noiseS(250,.3,.6);toast('📦 De kist is leeg.',900)}return true}
   if(b.use==='craft'){openInv();return true}
   if(b.use==='furnace'){toast('🔥 De oven brandt lekker warm!',1100);return true}return false}
@@ -1862,7 +1897,7 @@ function startBuilder(){
   if(!BL[id].ns){const old=getM(x,y,z);vox[I(x,y,z)]=id;const blocked=hitsAABB();vox[I(x,y,z)]=old;if(blocked){toast('Daar sta je zelf! Stap even opzij.',900);return}}
   setBlock(x,y,z,id);if(id===37&&!getM(x,y+1,z))setBlock(x,y+1,z,37);flush();crunch(id);placed++;addXP(1);if(id===44)quest('plant');if(id===40)quest('torch');if(id===39)quest('bed');quest('place');if(placed%25===0){addCoins(5,new THREE.Vector3(x+.5,y+1.2,z+.5));fanfare();toast('🏗️ Bouwmeester! '+placed+' blokken gebouwd: +5 🪙')}}
  // ---------- day & night ----------
- let tday=+localStorage.getItem('mc-time')||.06,day=1,wasNight=false;const CYCLE=360;
+ let tday=+localStorage.getItem(KP+'time')||.06,day=1,wasNight=false;const CYCLE=360;
  const C={dayTop:new THREE.Color(0x4a9be0),dayHor:new THREE.Color(0xcfeaf5),  nightTop:new THREE.Color(0x1b2a5c),nightHor:new THREE.Color(0x3a4f8c),        dusk:new THREE.Color(0xffa36b),duskTop:new THREE.Color(0x7a7fd0),  sunW:new THREE.Color(0xfff0ce),moonC:new THREE.Color(0xaabfff),  hemiDay:new THREE.Color(0xe4f8ff),hemiNight:new THREE.Color(0x8fa4ff),gndDay:new THREE.Color(0x6b7f4a),gndNight:new THREE.Color(0x2e3a3a),  cloudDay:new THREE.Color(0xffffff),cloudNight:new THREE.Color(0x6a78a8),cloudDusk:new THREE.Color(0xffc9a8)};
  const tmpTop=new THREE.Color(),tmpHor=new THREE.Color(),sunV=new THREE.Vector3(),moonV=new THREE.Vector3();
  function updateSky(dt){tday=(tday+dt/CYCLE*(day<.3?2.2:1))%1;const a=tday*Math.PI*2,el=Math.sin(a);sunV.set(Math.cos(a)*.92,el,.38).normalize();moonV.copy(sunV).negate();moonV.y=Math.abs(moonV.y)*.9+.1;moonV.normalize();
@@ -1921,7 +1956,7 @@ function startBuilder(){
  // ---------- 👾 Silly night monsters (kid-safe: cartoon colours, googly eyes, no damage, they poof into confetti) ----------
  let monstersOn=localStorage.getItem('mc-monsters')!=='0';
  const monsters=[],MON={gromper:{n:'Gromper',hp:3,sp:1.5,h:1.7,r:.55},knaller:{n:'Knaller',hp:2,sp:1.7,h:1.5,r:.5},slijm:{n:'Slijmpje',hp:2,sp:2,h:1,r:.55},slijmpje:{n:'Mini-slijmpje',hp:1,sp:2.3,h:.55,r:.32},botje:{n:'Botje',hp:3,sp:1.8,h:1.8,r:.5}};
- let monSpawnT=4,nightKills=+localStorage.getItem('mc-nightkills')||0,totalKills=+localStorage.getItem('mc-kills')||0,atkCD=0,bumpCD=0,wasNightM=false;
+ let monSpawnT=4,nightKills=+localStorage.getItem(KP+'nightkills')||0,totalKills=+localStorage.getItem(KP+'kills')||0,atkCD=0,bumpCD=0,wasNightM=false;
  const mm=(c,o={})=>M({color:c,roughness:.7,...o});
  function gEye(p,x,y,z,s){const w=sphere(p,x,y,z,s,s,s*.6,mm(0xffffff,{roughness:.2}));const pu=sphere(p,x,y,z+s*.45,s*.48,s*.48,s*.3,mm(0x1d1a24,{roughness:.1}));sphere(p,x+s*.18,y+s*.2,z+s*.62,s*.16,s*.16,s*.1,mm(0xffffff,{emissive:0xffffff,emissiveIntensity:.3}));return pu}
  function makeMonster(type,x,y,z){const g=new THREE.Group();scene.add(g);const parts={pupils:[],arms:[],legs:[]};const body=new THREE.Group();g.add(body);
@@ -1947,30 +1982,30 @@ function startBuilder(){
  function starBurst(c,n){for(let k=0;k<n;k++){const s=new THREE.Sprite(starMat);s.scale.setScalar(.3);s.position.copy(c);scene.add(s);const a=Math.random()*6.28;parts.push({m:s,v:new THREE.Vector3(Math.cos(a)*4*Math.random(),2+Math.random()*5,Math.sin(a)*4*Math.random()),life:1+Math.random()*.5,g:6})}}
  function poofMon(m,reward){const i=monsters.indexOf(m);if(i<0)return;monsters.splice(i,1);scene.remove(m.g);const c=m.pos.clone();c.y+=MON[m.type].h*.5;
   for(let k=0;k<(reward?22:10);k++){const s=new THREE.Sprite(starMat);s.scale.setScalar(.35);s.position.copy(c);scene.add(s);const a=Math.random()*6.28;parts.push({m:s,v:new THREE.Vector3(Math.cos(a)*3*Math.random(),2+Math.random()*4,Math.sin(a)*3*Math.random()),life:.9+Math.random()*.5,g:6})}
-  if(reward){sfx(660,.1,'triangle',.12,2);sfx(990,.15,'triangle',.1,1.5,.1);addCoins(3,c);addXP(5);nightKills++;totalKills++;try{localStorage.setItem('mc-nightkills',nightKills);localStorage.setItem('mc-kills',totalKills)}catch(e){}popText(c.clone().add(new THREE.Vector3(0,.8,0)),['Poef!','Hihi!','Doei!','Pats!'][Math.random()*4|0],'#ff8fc8');quest('monster')}}
+  if(reward){sfx(660,.1,'triangle',.12,2);sfx(990,.15,'triangle',.1,1.5,.1);addCoins(3,c);addXP(5);nightKills++;totalKills++;try{localStorage.setItem(KP+'nightkills',nightKills);localStorage.setItem(KP+'kills',totalKills)}catch(e){}popText(c.clone().add(new THREE.Vector3(0,.8,0)),['Poef!','Hihi!','Doei!','Pats!'][Math.random()*4|0],'#ff8fc8');quest('monster')}}
  const starMat=new THREE.SpriteMaterial({map:canvasTex(64,c=>{c.fillStyle='#ffe066';c.beginPath();for(let i=0;i<10;i++){const r=i%2?12:30,a=i/10*Math.PI*2-Math.PI/2;c.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}c.fill();c.fillStyle='#fff8c0';c.beginPath();c.arc(26,26,6,0,7);c.fill()},{pixel:false}),depthWrite:false});
  function hitMon(m){const sword=hotIds[selI]===64,dmg=sword?2:1;m.hp-=dmg;m.flash=.25;m.squish=.3;atkCD=sword?.3:.4;swingHand();
   const away=m.pos.clone().sub(pos).setY(0).normalize();m.pos.addScaledVector(away,.15);m.knock=away.multiplyScalar(sword?6:4.5);m.vy=4;sfx(220,.12,'square',.1,.6);noiseS(600,.08,.5);
   if(m.hp<=0){if(m.type==='slijm'){for(const s of[-1,1]){const k=makeMonster('slijmpje',m.pos.x+s*.4,m.pos.y+.3,m.pos.z);k.g.scale.setScalar(1);k.vy=5}}poofMon(m,true)}}
  const handEl=document.createElement('div');handEl.id='hand';document.body.append(handEl);
  function swingHand(){handEl.classList.remove('swing');void handEl.offsetWidth;handEl.classList.add('swing')}
- function spawnMonster(){for(let t=0;t<12;t++){const a=Math.random()*6.28,dd=12+Math.random()*12,x=Math.floor(pos.x+Math.cos(a)*dd),z=Math.floor(pos.z+Math.sin(a)*dd);if(x<2||z<2||x>W-3||z>D-3)continue;
-   let y=H-1;while(y>0&&!solidAt(x,y,z)&&getM(x,y,z)!==48)y--;if(getM(x,y,z)===48||getM(x,y+1,z)===48)continue;if(solidAt(x,y+1,z)||solidAt(x,y+2,z))continue;if(blockAt(x,y+1,z)>.35)continue;
-   if(home&&Math.hypot(x-home[0],z-home[2])<6)continue;const r=Math.random();makeMonster(r<.38?'gromper':r<.62?'slijm':r<.82?'knaller':'botje',x+.5,y+1,z+.5);return}}
+ function spawnMonster(relax){for(let t=0;t<(relax?40:20);t++){const a=Math.random()*6.28,dd=(relax?7:9)+Math.random()*(relax?14:10),x=Math.floor(pos.x+Math.cos(a)*dd),z=Math.floor(pos.z+Math.sin(a)*dd);if(x<2||z<2||x>W-3||z>D-3)continue;
+   let y=H-1;while(y>0&&!solidAt(x,y,z)&&getM(x,y,z)!==48)y--;if(getM(x,y,z)===48||getM(x,y+1,z)===48)continue;if(solidAt(x,y+1,z)||solidAt(x,y+2,z))continue;if(!relax&&blockAt(x,y+1,z)>.35)continue;
+   if(!relax&&home&&Math.hypot(x-home[0],z-home[2])<6)continue;const r=Math.random();makeMonster(r<.38?'gromper':r<.62?'slijm':r<.82?'knaller':'botje',x+.5,y+1,z+.5);return true}return false}
  window.__mcTime=()=>{if(day>.3){tday=.485;toast('🌙 De zon gaat onder...',1500)}else{tday=.02;toast('☀️ Hop, het is weer ochtend!',1500)}};
  window.__mcMons=()=>{monstersOn=!monstersOn;try{localStorage.setItem('mc-monsters',monstersOn?'1':'0')}catch(e){}const b=document.querySelector('#pausemenu [data-a=mons]');if(b)b.innerHTML=(monstersOn?'👾':'🚫')+'<b>Monsters '+(monstersOn?'aan':'uit')+'</b>';toast(monstersOn?'👾 De nachtmonsters doen weer mee!':'🚫 Geen monsters meer, ook niet ’s nachts.',1800)};
  function updMonsters(dt){atkCD-=dt;bumpCD-=dt;const night=day<.3;
-  if(night&&!wasNightM){nightKills=0;if(monstersOn){toast('🌙 Het is nacht! De grappige nachtmonsters komen tevoorschijn. Pak je 🗡️ zwaard of zet 🔥 fakkels neer!',4200);say('Het is nacht. De grappige monsters komen eraan!')}}
+  if(night&&!wasNightM){nightKills=0;if(monstersOn){for(let k=0;k<4;k++)spawnMonster()||spawnMonster(true);toast('🌙 Het is nacht! De grappige nachtmonsters komen tevoorschijn. Pak je 🗡️ zwaard of zet 🔥 fakkels neer!',4200);say('Het is nacht. De grappige monsters komen eraan!')}}
   if(!night&&wasNightM){const n=monsters.length;monsters.slice().forEach(m=>poofMon(m,false));if(monstersOn&&nightKills>0){const bonus=nightKills*2;addCoins(bonus);fanfare();toast('☀️ Goedemorgen! Je hebt '+nightKills+' nachtmonster'+(nightKills>1?'s':'')+' verslagen! +'+bonus+' 🪙',3500);say('Goedemorgen! Goed gedaan, held!')}else if(n)toast('☀️ Goedemorgen! De nachtmonsters gaan slapen 😴',2500)}
   wasNightM=night;
-  if(night&&monstersOn&&monsters.length<5){monSpawnT-=dt;if(monSpawnT<=0){monSpawnT=5+Math.random()*5;spawnMonster()}}
+  if(night&&monstersOn){const MIN=4,MAXM=7;if(monsters.length<MIN){monSpawnT-=dt*3;if(monSpawnT<=0){monSpawnT=1.5+Math.random();spawnMonster()||spawnMonster(true)}}else if(monsters.length<MAXM){monSpawnT-=dt;if(monSpawnT<=0){monSpawnT=6+Math.random()*5;spawnMonster()}}}
   if(!monstersOn&&monsters.length)monsters.slice().forEach(m=>poofMon(m,false));
   for(const m of monsters.slice()){const R=MON[m.type],g=m.g;m.born=Math.min(1,m.born+dt*2);m.ph+=dt;m.flash=Math.max(0,m.flash-dt);m.squish=Math.max(0,m.squish-dt);
    const dx=pos.x-m.pos.x,dz=pos.z-m.pos.z,dp=Math.hypot(dx,dz);let moving=false;
-   if(dp>40){poofMon(m,false);continue}
+   if(dp>48){poofMon(m,false);continue}
    // run away from torches (monsters don't like light)
    const lit=blockAt(Math.floor(m.pos.x),Math.floor(m.pos.y+.5),Math.floor(m.pos.z));
-   let ux=0,uz=0;if(lit>.45){const e=[...emit.values()].flat().sort((a,b)=>Math.hypot(a[0]-m.pos.x,a[2]-m.pos.z)-Math.hypot(b[0]-m.pos.x,b[2]-m.pos.z))[0];if(e){ux=m.pos.x-e[0]-.5;uz=m.pos.z-e[2]-.5}}else if(dp<18&&dp>.9){ux=dx;uz=dz}
+   let ux=0,uz=0;if(lit>.45){const e=[...emit.values()].flat().sort((a,b)=>Math.hypot(a[0]-m.pos.x,a[2]-m.pos.z)-Math.hypot(b[0]-m.pos.x,b[2]-m.pos.z))[0];if(e){ux=m.pos.x-e[0]-.5;uz=m.pos.z-e[2]-.5}}else if(dp<30&&dp>.9){ux=dx;uz=dz}else if(dp>=30){m.wT=(m.wT||0)-dt;if(m.wT<=0){m.wT=2+Math.random()*3;m.wd=Math.random()*6.28}ux=Math.sin(m.wd);uz=Math.cos(m.wd)}
    const ul=Math.hypot(ux,uz);
    if(m.type==='knaller'&&dp<2.2&&!m.fuse){m.fuse=1.8;sfx(500,.12,'square',.05,1.2)}
    if(m.fuse){m.fuse-=dt;if(Math.random()<dt*6)sfx(700+(1.8-m.fuse)*500,.05,'square',.04);g.scale.setScalar(1+(1.8-m.fuse)*.25);if(m.fuse<=0){const c=m.pos.clone();c.y+=1;starBurst(c,40);noiseS(500,.4,.8);if(dp<3){const k=new THREE.Vector3(-dx,0,-dz).normalize();vel.y=6;pos.addScaledVector(k,.6);toast('🎉 PATS! Haha, alleen confetti!',1600)}poofMon(m,false);continue}}
@@ -1996,7 +2031,7 @@ function startBuilder(){
  const sunOff=sunDir.clone().multiplyScalar(40);let last=performance.now(),saveClock=0,stepClock=0,ambClock=3,cropClock=0;
  function hud(){const toN=((tday<.5?.5:1.5)-tday)*CYCLE/60,toD=(1-tday)*CYCLE/60/2.2;$('rpos').textContent=day>.3?'☀️ Dag · nog '+Math.max(1,Math.round(toN))+' min':'🌙 Nacht · nog '+Math.max(1,Math.round(toD))+' min';$('rlap').textContent='🌾 '+invS.wheat+'  🐟 '+(invS.fish||0);$('rstar').textContent='💎 '+invS.diamonds+'  👾 '+totalKills}
  let stuckT=0,tipShown=0,compClock=0;
- function update(dt){worldT+=dt;
+ function update(dt){worldT+=dt;if(BIG)streamChunks();
   if(!flying&&hitsAABB())for(let k=0;k<3;k++){pos.y+=1;vel.y=0;if(!hitsAABB())break}
   if(later.size){const k=later.values().next().value;later.delete(k);buildK(k)}
   {const top=colTop[Math.max(0,Math.min(W-1,Math.floor(pos.x)))+Math.max(0,Math.min(D-1,Math.floor(pos.z)))*W];if(top>pos.y+2&&!flying){stuckT+=dt;if(stuckT>8&&worldT-tipShown>40){tipShown=worldT;toast('Onder de grond? Druk op 🪜 om naar buiten te gaan!',4000);say('Druk op de ladder om naar buiten te gaan');upB.classList.add('pulse');setTimeout(()=>upB.classList.remove('pulse'),6000)}}else stuckT=0}
@@ -2040,11 +2075,12 @@ function startBuilder(){
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.v.y-=p.g*dt;p.m.position.addScaledVector(p.v,dt);p.m.scale.setScalar(Math.max(.05,p.life)*(p.g?1:.45));if(p.life<=0){scene.remove(p.m);parts.splice(i,1)}}
   cloudG.position.x=W/2+((worldT*1.2)%144);
   ambClock-=dt;if(ambClock<0){ambClock=2+Math.random()*5;if(day>.5&&!eyeWater){const f=2200+Math.random()*1200;sfx(f,.08,'sine',.04,1.3);sfx(f*1.1,.06,'sine',.03,.9,.12)}else if(day<.3){for(let k=0;k<3;k++)sfx(4200,.03,'square',.015,1,k*.08)}}
-  saveClock+=dt;if(saveClock>2){saveClock=0;hud();if((worldT|0)%10<2)saveMobs();try{localStorage.setItem('mc-player',JSON.stringify({x:pos.x,y:pos.y,z:pos.z,yaw}));localStorage.setItem('mc-time',String(tday))}catch(e){}}
+  saveClock+=dt;if(saveClock>2){saveClock=0;hud();if((worldT|0)%10<2)saveMobs();try{localStorage.setItem(KP+'player',JSON.stringify({x:pos.x,y:pos.y,z:pos.z,yaw}));localStorage.setItem(KP+'time',String(tday))}catch(e){}}
   sky.position.copy(camera.position);
  }
- function saveNow(){clearTimeout(saveT2);try{localStorage.setItem('mc-edits',JSON.stringify([...edits]));localStorage.setItem('mc-player',JSON.stringify({x:pos.x,y:pos.y,z:pos.z,yaw}));localStorage.setItem('mc-time',String(tday));saveMobs()}catch(e){toast('⚠️ Opslaan lukt niet: het geheugen is vol',3000)}}
+ function saveNow(){clearTimeout(saveT2);try{localStorage.setItem(KP+'edits',JSON.stringify([...edits]));localStorage.setItem(KP+'player',JSON.stringify({x:pos.x,y:pos.y,z:pos.z,yaw}));localStorage.setItem(KP+'time',String(tday));saveMobs()}catch(e){toast('⚠️ Opslaan lukt niet: het geheugen is vol',3000)}}
  addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});$('restartlv').addEventListener('click',saveNow,true);
+ if(BIG&&!localStorage.getItem('mc-bignote')){try{localStorage.setItem('mc-bignote','1')}catch(e){}setTimeout(()=>{toast('🗺️ Een ENORME nieuwe wereld! Rond het begin ligt een groot vlak veld om je huis te bouwen.'+(localStorage.getItem('mc-edits')?' Je oude wereld staat bewaard: ⏸ → Oude wereld.':''),6000);say('Welkom in de grote wereld! Hier is veel ruimte om een huis te bouwen.')},1500)}
  hud();
  function animate(now){if(window.PAUSED){last=now;draw();requestAnimationFrame(animate);return}const dt=Math.min((now-last)/1000,.04);last=now;update(dt);draw();requestAnimationFrame(animate)}requestAnimationFrame(animate);
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
